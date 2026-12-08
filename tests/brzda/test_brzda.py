@@ -93,7 +93,7 @@ def rozestupy(z):
 
 
 def nejvic_za_sekundu(z):
-    """Nejvíc požadavků v libovolném okně 1 s (při 10 za s a kolísání plánovače čekáme 10–11)."""
+    """Nejvíc požadavků v libovolném okně 1 s (při 5 za s a kolísání plánovače čekáme 5–6)."""
     t = [x[0] for x in z]
     return max(sum(1 for y in t if x <= y < x + 1.0) for x in t) if t else 0
 
@@ -121,7 +121,7 @@ t0 = time.time()
 r = spust([KLIENT] + [A + f"/t/{i}_0.jpg" for i in range(10)], e)
 z = zaznamy(t0, "/t/")
 celkem = round(z[-1][0] - z[0][0], 2) if z else -1
-check("10 dlaždic", r.returncode == 0 and len(z) == 10 and 0.8 <= celkem <= 1.6, f"9 rozestupů za {celkem} s")
+check("10 dlaždic", r.returncode == 0 and len(z) == 10 and 1.7 <= celkem <= 2.6, f"9 rozestupů za {celkem} s")
 
 # 3) zámek msvcrt: dva procesy a pak zátěž (6 procesů × 20 dlaždic + 4 procesy × 2 dotazy, 8 vláken v jednom procesu)
 e = stav("s3"); t0 = time.time()
@@ -141,14 +141,14 @@ spatne = [(k, err.strip().splitlines()[-1][:120]) for k, err in chyby if k != 0 
 dl, dt = zaznamy(t0, "/t/"), zaznamy(t0, "/api?z=")
 rd, rq = rozestupy(dl), rozestupy(dt)
 check("zátěž: 10 procesů najednou (120 dlaždic + 8 dotazů)",
-      not spatne and len(dl) == 120 and len(dt) == 8 and nejvic_za_sekundu(dl) <= 12 and min(rq) >= 1.9,
+      not spatne and len(dl) == 120 and len(dt) == 8 and nejvic_za_sekundu(dl) <= 6 and min(rq) >= 1.9,
       f"{len(dl)} dlaždic za {round(dl[-1][0] - dl[0][0], 1)} s, nejvíc {nejvic_za_sekundu(dl)} v jedné sekundě "
       f"(rozestup {min(rd)}–{max(rd)} s), dotazy nejméně {min(rq)} s od sebe; chyby procesů: {spatne or 'žádné'}")
 e = stav("s3c"); t0 = time.time()
 r = spust([VLAKNA] + [A + f"/t/v{i}.jpg" for i in range(40)], e)
 dl = zaznamy(t0, "/t/v")
 check("8 vláken v jednom procesu, první dotaz z vláken (nová složka stavu)",
-      r.returncode == 0 and len(dl) == 40 and nejvic_za_sekundu(dl) <= 12 and "nejde zapisovat" not in r.stderr,
+      r.returncode == 0 and len(dl) == 40 and nejvic_za_sekundu(dl) <= 6 and "nejde zapisovat" not in r.stderr,
       f"40 dlaždic za {round(dl[-1][0] - dl[0][0], 1)} s, nejvíc {nejvic_za_sekundu(dl)} za s; {posledni(r.stderr) or 'bez hlášek'}")
 
 # 4) 429: konec, blok pro jiné procesy i curl; jiný web ne; stav a odblokuj

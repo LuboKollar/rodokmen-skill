@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hlídač síťových příkazů (volitelný hook PreToolUse v .claude/settings.json projektu).
 
-Zapíná se příkazem `novy_projekt.py <projekt> --hlidac`, vypíná `--bez-hlidace`.
+Zapíná ho `novy_projekt.py <projekt>` sám (výchozí, i `--hlidac`), vypíná `--bez-hlidace`.
 Než Claude spustí příkaz v Bash nebo PowerShellu, hlídač zkontroluje, jestli nejde na web archivu mimo brzdu
 (tools/slusne.py): curl/wget s adresou, Python skript se síťovým importem, shellový skript s curl, v PowerShellu
 Invoke-WebRequest a podobně. Takový příkaz zamítne a Claudovi napíše, jak ho spustit přes brzdu.
